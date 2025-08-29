@@ -3,6 +3,7 @@ package com.example.voicespikes.audio
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.util.Log
 import kotlin.math.max
 
 class AudioCapture(
@@ -31,8 +32,16 @@ class AudioCapture(
         )
     }
 
+    // --- MODIFIED FUNCTION ---
     fun start() {
         if (running) return
+
+        // ❗️ FIX: Check if the recorder initialized properly before using it.
+        if (record.state != AudioRecord.STATE_INITIALIZED) {
+            Log.e("AudioCapture", "AudioRecord could not be initialized.")
+            return
+        }
+
         running = true
         record.startRecording()
         thread = Thread {
