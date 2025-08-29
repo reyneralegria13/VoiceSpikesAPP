@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <Button
+            android:id="@+id/btnToggle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Iniciar captura" />
+
+        <TextView
+            android:id="@+id/txtPitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Pitch: -- Hz"
+            android:textSize="18sp"
+            android:paddingTop="16dp" />
+
+        <TextView
+            android:id="@+id/txtConfidence"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Confiança: --"
+            android:textSize="16sp"
+            android:paddingTop="8dp" />
+
+        <TextView
+            android:id="@+id/txtModel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Modelo: aguardando…"
+            android:textSize="16sp"
+            android:paddingTop="16dp" />
+
+        <TextView
+            android:id="@+id/txtRaw"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Saída bruta: --"
+            android:textSize="14sp"
+            android:paddingTop="8dp" />
+    </LinearLayout>
+</ScrollView>

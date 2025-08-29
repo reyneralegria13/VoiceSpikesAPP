@@ -1,0 +1,4 @@
+<resources>
+    <!-- Tema base do app -->
+    <style name="Theme.VoiceSpikes" parent="Theme.Material3.DayNight.NoActionBar"/>
+</resources>
