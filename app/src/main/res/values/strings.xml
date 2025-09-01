@@ -13,10 +13,13 @@
     <string name="confidence_value">Confiança: %.2f</string>
     <string name="confidence_empty">Confiança: --</string>
 
-    <string name="model_result">Modelo: %1$s (p=%.2f)</string>
+    <string name="model_result">Modelo: %1$s (p=%2$.2f)</string>
     <string name="model_no_labels">Modelo: saída disponível (sem labels.txt)</string>
 
     <string name="raw_output_preview">Saída bruta: [%1$s, …]</string>
     <string name="raw_output_full">Saída bruta: [%1$s]</string>
+    <string name="energy_chart_title">Consumo de energia (mA)</string>
+    <string name="energy_total">Energia total: %.3f mAh</string>
+
 
 </resources>

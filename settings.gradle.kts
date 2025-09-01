@@ -12,7 +12,7 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         // Se realmente precisar de outro repositório, adicione aqui.
-        // maven("https://jitpack.io")
+        maven("https://jitpack.io")
     }
 }
 
