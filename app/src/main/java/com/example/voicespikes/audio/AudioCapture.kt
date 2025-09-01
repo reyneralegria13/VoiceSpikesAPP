@@ -7,14 +7,15 @@ import android.util.Log
 import kotlin.math.max
 
 class AudioCapture(
-    private val sampleRate: Int = 44100,
-    private val bufferMs: Int = 20,
+
     private val onPcm: (ShortArray) -> Unit
 ) {
     @Volatile private var running = false
     private var thread: Thread? = null
     private val bufferSize: Int
     private val record: AudioRecord
+    private val sampleRate: Int = 44100
+    private val bufferMs: Int = 20
 
     init {
         val minBuf = AudioRecord.getMinBufferSize(
@@ -23,6 +24,7 @@ class AudioCapture(
             AudioFormat.ENCODING_PCM_16BIT
         )
         bufferSize = max(minBuf, (sampleRate * bufferMs) / 1000)
+
         record = AudioRecord(
             MediaRecorder.AudioSource.VOICE_RECOGNITION,
             sampleRate,
@@ -32,11 +34,9 @@ class AudioCapture(
         )
     }
 
-    // --- MODIFIED FUNCTION ---
     fun start() {
         if (running) return
 
-        // ❗️ FIX: Check if the recorder initialized properly before using it.
         if (record.state != AudioRecord.STATE_INITIALIZED) {
             Log.e("AudioCapture", "AudioRecord could not be initialized.")
             return
@@ -58,7 +58,9 @@ class AudioCapture(
     fun stop() {
         running = false
         try { thread?.join(400) } catch (_: InterruptedException) { }
-        record.stop()
+        if (record.state == AudioRecord.STATE_INITIALIZED) {
+            record.stop()
+        }
         record.release()
     }
 }
