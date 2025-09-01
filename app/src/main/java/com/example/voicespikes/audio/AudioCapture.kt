@@ -7,15 +7,15 @@ import android.util.Log
 import kotlin.math.max
 
 class AudioCapture(
-
+    private val sampleRate: Int = 44100,
+    private val bufferMs: Int = 20,
     private val onPcm: (ShortArray) -> Unit
 ) {
     @Volatile private var running = false
     private var thread: Thread? = null
     private val bufferSize: Int
     private val record: AudioRecord
-    private val sampleRate: Int = 44100
-    private val bufferMs: Int = 20
+
 
     init {
         val minBuf = AudioRecord.getMinBufferSize(
