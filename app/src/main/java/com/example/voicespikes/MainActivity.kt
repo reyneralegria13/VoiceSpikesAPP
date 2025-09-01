@@ -2,7 +2,6 @@ package com.example.voicespikes
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,13 +15,20 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private var running = false
-    private lateinit var engine: AudioEngine
+
+    // 1. Mude 'engine' para ser anulável (nullable) e inicie como null.
+    private var engine: AudioEngine? = null
 
     private val reqPerms = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) toggleCapture()
-        else Toast.makeText(this, "Permissão de microfone negada", Toast.LENGTH_SHORT).show()
+        if (granted) {
+            // Garante que o engine seja criado antes de tentar usá-lo.
+            setupAudioEngine()
+            toggleCapture()
+        } else {
+            Toast.makeText(this, "Permissão de microfone negada", Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,55 +36,71 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        // ❗️ REMOVA a inicialização do 'engine' daqui.
+
+        binding.btnToggle.setOnClickListener {
+            // A lógica de permissão agora lida com a inicialização.
+            ensureMicPermission { toggleCapture() }
+        }
+    }
+
+    // 2. Crie uma função para configurar o engine somente quando necessário.
+    private fun setupAudioEngine() {
+        if (engine != null) return // Já foi inicializado, não faz nada.
+
         engine = AudioEngine(
             context = this,
             onPitch = { hz, conf ->
                 runOnUiThread {
-                    val p = if (hz > 0) String.format(Locale.US, "%.1f Hz", hz) else "--"
-                    val c = if (conf > 0) String.format(Locale.US, "%.2f", conf) else "--"
-                    binding.txtPitch.text = "Pitch: " + p
-                    binding.txtConfidence.text = "Confiança: " + c
+                    binding.txtPitch.text = if (hz > 0) getString(R.string.pitch_value, hz) else getString(R.string.pitch_empty)
+                    binding.txtConfidence.text = if (conf > 0) getString(R.string.confidence_value, conf) else getString(R.string.confidence_empty)
                 }
             },
             onModelRaw = { arr ->
                 runOnUiThread {
                     val preview = arr.take(6).joinToString(", ") { String.format(Locale.US, "%.3f", it) }
-                    binding.txtRaw.text = "Saída bruta: [" + preview + if (arr.size > 6) ", ...]" else "]"
+                    val resourceId = if (arr.size > 6) R.string.raw_output_preview else R.string.raw_output_full
+                    binding.txtRaw.text = getString(resourceId, preview)
                 }
             },
-            onModelTop1 = { label, prob ->
+            onModelTopResult = { label, prob ->
                 runOnUiThread {
                     if (label != null && prob != null) {
-                        binding.txtModel.text = "Modelo: $label (p=%.2f)".format(Locale.US, prob)
+                        binding.txtModel.text = getString(R.string.model_result, label, prob)
                     } else {
-                        binding.txtModel.text = "Modelo: saída disponível (sem labels.txt)"
+                        binding.txtModel.text = getString(R.string.model_no_labels)
                     }
                 }
             }
         )
-
-        binding.btnToggle.setOnClickListener {
-            ensureMicPermission { toggleCapture() }
-        }
     }
 
     private fun toggleCapture() {
+        // 3. Verifique se o engine existe antes de usá-lo.
+        val audioEngine = engine ?: return // Se for nulo, não faz nada.
+
         running = !running
         if (running) {
-            engine.start()
-            binding.btnToggle.text = "Parar captura"
+            audioEngine.start()
+            // MUDANÇA: Usa o recurso de string
+            binding.btnToggle.setText(R.string.stop_capture)
         } else {
-            engine.stop()
-            binding.btnToggle.text = "Iniciar captura"
+            audioEngine.stop()
+            // MUDANÇA: Usa o recurso de string
+            binding.btnToggle.setText(R.string.start_capture)
         }
     }
 
     private fun ensureMicPermission(next: () -> Unit) {
         val perm = Manifest.permission.RECORD_AUDIO
         when {
-            ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED -> next()
+            ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED -> {
+                // 4. Se a permissão já existe, garanta que o engine está configurado.
+                setupAudioEngine()
+                next()
+            }
             shouldShowRequestPermissionRationale(perm) -> {
-                Toast.makeText(this, "Precisamos do microfone para processar o áudio", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.permission_rationale, Toast.LENGTH_SHORT).show()
                 reqPerms.launch(perm)
             }
             else -> reqPerms.launch(perm)
